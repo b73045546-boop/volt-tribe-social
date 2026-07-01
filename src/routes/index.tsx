@@ -1,24 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SiteHeader } from "@/components/ev/site-header";
+import { Hero } from "@/components/ev/hero";
+import { Features } from "@/components/ev/features";
+import { CostCalculator } from "@/components/ev/cost-calculator";
+import { RangeChargeCalculator } from "@/components/ev/range-charge-calculator";
+import { Blog } from "@/components/ev/blog";
+import { SiteFooter } from "@/components/ev/site-footer";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="min-h-screen bg-background">
+      <SiteHeader />
+      <Hero />
+      <Features />
+      <CostCalculator />
+      <RangeChargeCalculator />
+      <Blog />
+      <SiteFooter />
+    </main>
   );
 }
