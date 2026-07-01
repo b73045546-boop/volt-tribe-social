@@ -1,4 +1,4 @@
-"use client"
+// client component
 
 import { useState, useMemo } from "react"
 import { Calculator, Fuel, Zap, PiggyBank, Leaf, Car } from "lucide-react"

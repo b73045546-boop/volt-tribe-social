@@ -1,4 +1,4 @@
-"use client"
+// client component
 
 import { useState, useMemo } from "react"
 import { Gauge, BatteryCharging, Thermometer, Zap, Clock, Route, Plug, Car } from "lucide-react"
