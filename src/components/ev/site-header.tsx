@@ -1,53 +1,39 @@
 import { useState } from "react";
-import { Zap, Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Menu, X } from "lucide-react";
+import logo from "@/assets/ev/logo.png";
 
 const navItems = [
-  { label: "Ana Sayfa", href: "#" },
-  { label: "Araç Karşılaştır", href: "#karsilastir" },
-  { label: "Maliyet Hesaplayıcı", href: "#hesaplayici" },
+  { label: "Maliyet", href: "#hesaplayici" },
   { label: "Menzil & Şarj", href: "#menzil-sarj" },
-  { label: "Şarj Noktaları", href: "#sarj" },
-  { label: "Blog", href: "#blog" },
+  { label: "Yazılar", href: "#blog" },
 ];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[oklch(0.21_0.05_257)] text-white backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="#" className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary">
-            <Zap className="size-5 text-primary-foreground" fill="currentColor" />
-          </span>
-          <span className="text-lg font-semibold tracking-tight">
-            EV<span className="text-[oklch(0.7_0.17_162)]">Hesapla</span>
-          </span>
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <a href="#" aria-label="EV Hesapla ana sayfa">
+          <img src={logo} alt="EV Hesapla" className="h-8 w-auto" />
         </a>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-8 md:flex">
           {navItems.map((item) => (
             <a
               key={item.label}
               href={item.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden lg:block">
-          <Button className="bg-[oklch(0.7_0.17_162)] text-[oklch(0.21_0.05_257)] hover:bg-[oklch(0.66_0.17_162)]">
-            Hemen Hesapla
-          </Button>
-        </div>
-
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex size-10 items-center justify-center rounded-md text-white lg:hidden"
+          className="inline-flex size-10 items-center justify-center md:hidden"
           aria-label="Menüyü aç/kapat"
           aria-expanded={open}
         >
@@ -56,23 +42,18 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-white/10 px-4 pb-4 lg:hidden">
-          <nav className="flex flex-col gap-1 pt-2">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2.5 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-            <Button className="mt-2 bg-[oklch(0.7_0.17_162)] text-[oklch(0.21_0.05_257)] hover:bg-[oklch(0.66_0.17_162)]">
-              Hemen Hesapla
-            </Button>
-          </nav>
-        </div>
+        <nav className="flex flex-col border-t border-border px-4 py-2 md:hidden">
+          {navItems.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="py-3 text-base font-medium"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       )}
     </header>
   );

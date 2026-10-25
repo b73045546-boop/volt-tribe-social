@@ -94,7 +94,7 @@ export function CostCalculator() {
                   step={1000}
                   value={yearlyKm}
                   onChange={(e) => setYearlyKm(Number(e.target.value))}
-                  className="mt-3 w-full accent-[oklch(0.58_0.21_256)]"
+                  className="mt-3 w-full accent-primary"
                 />
                 <div className="mt-1 flex justify-between text-xs text-muted-foreground">
                   <span>5.000</span>
@@ -119,7 +119,7 @@ export function CostCalculator() {
                   step={0.5}
                   value={petrolPrice}
                   onChange={(e) => setPetrolPrice(Number(e.target.value))}
-                  className="mt-3 w-full accent-[oklch(0.58_0.21_256)]"
+                  className="mt-3 w-full accent-primary"
                 />
                 <div className="mt-1 flex justify-between text-xs text-muted-foreground">
                   <span>30 ₺</span>
@@ -155,30 +155,30 @@ export function CostCalculator() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[oklch(0.21_0.05_257)] p-6 text-white sm:p-8">
+            <div className="rounded-2xl bg-ink p-6 text-ink-foreground sm:p-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <div className="flex items-center gap-2 text-[oklch(0.78_0.17_162)]">
+                  <div className="flex items-center gap-2 text-primary">
                     <PiggyBank className="size-5" />
                     <span className="text-sm font-medium">Yıllık toplam tasarrufun</span>
                   </div>
                   <p className="mt-2 text-4xl font-bold sm:text-5xl">{formatTL(savings)}</p>
-                  <p className="mt-1 text-sm text-white/60">
+                  <p className="mt-1 text-sm text-ink-foreground/60">
                     Benzinliye göre %{savingsPct.toFixed(0)} daha düşük yakıt gideri
                   </p>
                 </div>
-                <div className="rounded-xl border border-[oklch(0.7_0.17_162)]/30 bg-[oklch(0.7_0.17_162)]/10 p-4 text-center">
-                  <Leaf className="mx-auto size-6 text-[oklch(0.78_0.17_162)]" />
-                  <p className="mt-2 text-2xl font-bold text-[oklch(0.78_0.17_162)]">
+                <div className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-center">
+                  <Leaf className="mx-auto size-6 text-primary" />
+                  <p className="mt-2 text-2xl font-bold text-primary">
                     {(co2Saved / 1000).toFixed(1)} ton
                   </p>
-                  <p className="text-xs text-white/60">yıllık CO₂ tasarrufu</p>
+                  <p className="text-xs text-ink-foreground/60">yıllık CO₂ tasarrufu</p>
                 </div>
               </div>
 
-              <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-ink-foreground/10">
                 <div
-                  className="h-full rounded-full bg-[oklch(0.7_0.17_162)] transition-all duration-500"
+                  className="h-full rounded-full bg-primary transition-all duration-500"
                   style={{ width: `${Math.min(savingsPct, 100)}%` }}
                 />
               </div>

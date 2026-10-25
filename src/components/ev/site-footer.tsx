@@ -1,59 +1,29 @@
-import { Zap } from "lucide-react";
-
-const columns = [
-  {
-    title: "Araçlar",
-    links: ["Maliyet Hesaplayıcı", "Araç Karşılaştır", "Şarj Haritası", "Menzil Hesabı"],
-  },
-  {
-    title: "Kaynaklar",
-    links: ["Blog", "Sıkça Sorulanlar", "EV Rehberi", "Teşvikler"],
-  },
-  {
-    title: "Kurumsal",
-    links: ["Hakkımızda", "İletişim", "Gizlilik", "Kullanım Koşulları"],
-  },
+const links = [
+  { label: "Maliyet", href: "#hesaplayici" },
+  { label: "Menzil & Şarj", href: "#menzil-sarj" },
+  { label: "Yazılar", href: "#blog" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[oklch(0.21_0.05_257)] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-2">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-primary">
-                <Zap className="size-5 text-primary-foreground" fill="currentColor" />
-              </span>
-              <span className="text-lg font-semibold">
-                EV<span className="text-[oklch(0.7_0.17_162)]">Hesapla</span>
-              </span>
-            </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
-              Türkiye'nin bağımsız elektrikli araç bilgi ve maliyet platformu. Daha akıllı,
-              daha temiz ulaşım için.
-            </p>
-          </div>
-
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h4 className="text-sm font-semibold text-white">{col.title}</h4>
-              <ul className="mt-4 space-y-3">
-                {col.links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-sm text-white/60 transition-colors hover:text-white">
-                      {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+    <footer className="bg-ink text-ink-foreground">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="font-display text-xl font-bold">EV Hesapla</p>
+          <p className="mt-2 max-w-sm text-sm text-ink-foreground/60">
+            Elektrikli araca geçmeden önce rakamları görmek isteyenler için bağımsız bir hesaplama aracı.
+          </p>
+        </div>
+        <nav className="flex gap-6 text-sm text-ink-foreground/70">
+          {links.map((l) => (
+            <a key={l.label} href={l.href} className="hover:text-ink-foreground">
+              {l.label}
+            </a>
           ))}
-        </div>
-
-        <div className="mt-12 border-t border-white/10 pt-6 text-sm text-white/50">
-          © {new Date().getFullYear()} EV Hesapla. Tüm hakları saklıdır.
-        </div>
+        </nav>
+      </div>
+      <div className="mx-auto max-w-6xl border-t border-ink-foreground/10 px-4 py-4 text-xs text-ink-foreground/50 sm:px-6">
+        © {new Date().getFullYear()} EV Hesapla
       </div>
     </footer>
   );
