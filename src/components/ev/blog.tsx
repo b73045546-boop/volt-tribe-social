@@ -103,7 +103,7 @@ export function Blog() {
                 alt={featured.title}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <span className="absolute left-4 top-4 rounded-full bg-[oklch(0.7_0.17_162)] px-3 py-1 text-xs font-semibold text-[oklch(0.21_0.05_257)]">
+              <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-ink">
                 Öne Çıkan
               </span>
             </div>

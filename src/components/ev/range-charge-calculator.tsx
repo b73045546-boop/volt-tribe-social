@@ -153,7 +153,7 @@ export function RangeChargeCalculator() {
                   step={1}
                   value={battery}
                   onChange={(e) => setBatteryManual(Number(e.target.value))}
-                  className="mt-3 w-full accent-[oklch(0.58_0.21_256)]"
+                  className="mt-3 w-full accent-primary"
                 />
                 <div className="mt-1 flex justify-between text-xs text-muted-foreground">
                   <span>20 kWh</span>
@@ -178,7 +178,7 @@ export function RangeChargeCalculator() {
                   step={0.5}
                   value={consumption}
                   onChange={(e) => setConsumptionManual(Number(e.target.value))}
-                  className="mt-3 w-full accent-[oklch(0.58_0.21_256)]"
+                  className="mt-3 w-full accent-primary"
                 />
                 <div className="mt-1 flex justify-between text-xs text-muted-foreground">
                   <span>12</span>
@@ -244,7 +244,7 @@ export function RangeChargeCalculator() {
                       step={5}
                       value={fromSoc}
                       onChange={(e) => setFromSoc(Math.min(Number(e.target.value), toSoc - 5))}
-                      className="mt-1 w-full accent-[oklch(0.58_0.21_256)]"
+                      className="mt-1 w-full accent-primary"
                     />
                   </div>
                   <div>
@@ -259,7 +259,7 @@ export function RangeChargeCalculator() {
                       step={5}
                       value={toSoc}
                       onChange={(e) => setToSoc(Math.max(Number(e.target.value), fromSoc + 5))}
-                      className="mt-1 w-full accent-[oklch(0.58_0.21_256)]"
+                      className="mt-1 w-full accent-primary"
                     />
                   </div>
                 </div>
@@ -291,44 +291,44 @@ export function RangeChargeCalculator() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[oklch(0.21_0.05_257)] p-6 text-white sm:p-8">
+            <div className="rounded-2xl bg-ink p-6 text-ink-foreground sm:p-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <div className="flex items-center gap-2 text-[oklch(0.78_0.17_162)]">
+                  <div className="flex items-center gap-2 text-primary">
                     <Clock className="size-5" />
                     <span className="text-sm font-medium">
                       %{fromSoc} → %{toSoc} şarj süresi
                     </span>
                   </div>
                   <p className="mt-2 text-4xl font-bold sm:text-5xl">{formatDuration(chargeHours)}</p>
-                  <p className="mt-1 text-sm text-white/60">
+                  <p className="mt-1 text-sm text-ink-foreground/60">
                     {charger.label} ({charger.power} kW) ile · gerçek güç ~{Math.round(deliveredPower)} kW
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
-                    <BatteryCharging className="mx-auto size-6 text-[oklch(0.78_0.17_162)]" />
+                  <div className="rounded-xl border border-ink-foreground/10 bg-ink-foreground/5 p-4 text-center">
+                    <BatteryCharging className="mx-auto size-6 text-primary" />
                     <p className="mt-2 text-xl font-bold">{energyAdded.toFixed(1)} kWh</p>
-                    <p className="text-xs text-white/60">eklenen enerji</p>
+                    <p className="text-xs text-ink-foreground/60">eklenen enerji</p>
                   </div>
-                  <div className="rounded-xl border border-[oklch(0.7_0.17_162)]/30 bg-[oklch(0.7_0.17_162)]/10 p-4 text-center">
-                    <Zap className="mx-auto size-6 text-[oklch(0.78_0.17_162)]" fill="currentColor" />
-                    <p className="mt-2 text-xl font-bold text-[oklch(0.78_0.17_162)]">
+                  <div className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-center">
+                    <Zap className="mx-auto size-6 text-primary" fill="currentColor" />
+                    <p className="mt-2 text-xl font-bold text-primary">
                       +{Math.round(addedRange)} km
                     </p>
-                    <p className="text-xs text-white/60">eklenen menzil</p>
+                    <p className="text-xs text-ink-foreground/60">eklenen menzil</p>
                   </div>
                 </div>
               </div>
 
               <div className="mt-6">
-                <div className="flex justify-between text-xs text-white/50">
+                <div className="flex justify-between text-xs text-ink-foreground/50">
                   <span>%{fromSoc}</span>
                   <span>%{toSoc}</span>
                 </div>
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-ink-foreground/10">
                   <div
-                    className="h-full rounded-full bg-[oklch(0.7_0.17_162)] transition-all duration-500"
+                    className="h-full rounded-full bg-primary transition-all duration-500"
                     style={{
                       marginLeft: `${fromSoc}%`,
                       width: `${Math.max(0, toSoc - fromSoc)}%`,
@@ -336,13 +336,13 @@ export function RangeChargeCalculator() {
                   />
                 </div>
                 {limited && (
-                  <p className="mt-3 text-xs text-white/50">
+                  <p className="mt-3 text-xs text-ink-foreground/50">
                     Not: Bu araç {charger.type} şarjda en fazla {Math.round(deliveredPower)} kW
                     kabul ettiği için istasyonun {charger.power} kW gücü tam kullanılamaz.
                   </p>
                 )}
                 {charger.type === "DC" && toSoc > 80 && (
-                  <p className="mt-3 text-xs text-white/50">
+                  <p className="mt-3 text-xs text-ink-foreground/50">
                     Not: DC hızlı şarjda %80 sonrası batarya korunması için şarj hızı düşer; süre buna göre hesaplanmıştır.
                   </p>
                 )}
