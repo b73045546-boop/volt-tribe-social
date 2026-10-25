@@ -5,8 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -50,31 +53,33 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.21 0.05 257);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.05 257);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.05 257);
-  --primary: oklch(0.58 0.21 256);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.015 250);
-  --secondary-foreground: oklch(0.27 0.06 257);
-  --muted: oklch(0.97 0.01 250);
-  --muted-foreground: oklch(0.52 0.03 256);
-  --accent: oklch(0.7 0.17 162);
-  --accent-foreground: oklch(0.99 0 0);
+  --radius: 0.375rem;
+  --ink: oklch(0.2 0.005 80);
+  --ink-foreground: oklch(0.97 0.01 85);
+  --background: oklch(0.975 0.008 85);
+  --foreground: oklch(0.2 0.005 80);
+  --card: oklch(0.995 0.004 85);
+  --card-foreground: oklch(0.2 0.005 80);
+  --popover: oklch(0.995 0.004 85);
+  --popover-foreground: oklch(0.2 0.005 80);
+  --primary: oklch(0.79 0.16 75);
+  --primary-foreground: oklch(0.2 0.005 80);
+  --secondary: oklch(0.94 0.012 85);
+  --secondary-foreground: oklch(0.2 0.005 80);
+  --muted: oklch(0.94 0.012 85);
+  --muted-foreground: oklch(0.47 0.01 80);
+  --accent: oklch(0.79 0.16 75);
+  --accent-foreground: oklch(0.2 0.005 80);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.012 250);
-  --input: oklch(0.92 0.012 250);
-  --ring: oklch(0.58 0.21 256);
-  --chart-1: oklch(0.58 0.21 256);
-  --chart-2: oklch(0.7 0.17 162);
-  --chart-3: oklch(0.45 0.1 257);
-  --chart-4: oklch(0.75 0.15 230);
-  --chart-5: oklch(0.27 0.06 257);
+  --border: oklch(0.87 0.012 85);
+  --input: oklch(0.87 0.012 85);
+  --ring: oklch(0.79 0.16 75);
+  --chart-1: oklch(0.79 0.16 75);
+  --chart-2: oklch(0.2 0.005 80);
+  --chart-3: oklch(0.6 0.1 75);
+  --chart-4: oklch(0.7 0.05 80);
+  --chart-5: oklch(0.4 0.01 80);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.21 0.05 257);
   --sidebar-primary: oklch(0.58 0.21 256);
@@ -130,5 +135,10 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
