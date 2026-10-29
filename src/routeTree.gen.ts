@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MaliyetRouteImport } from './routes/maliyet'
+import { Route as MenzilRouteImport } from './routes/menzil'
+import { Route as SarjSuresiRouteImport } from './routes/sarj-suresi'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MaliyetRoute = MaliyetRouteImport.update({
+  id: '/maliyet',
+  path: '/maliyet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenzilRoute = MenzilRouteImport.update({
+  id: '/menzil',
+  path: '/menzil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SarjSuresiRoute = SarjSuresiRouteImport.update({
+  id: '/sarj-suresi',
+  path: '/sarj-suresi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/maliyet': typeof MaliyetRoute
+  '/menzil': typeof MenzilRoute
+  '/sarj-suresi': typeof SarjSuresiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/maliyet': typeof MaliyetRoute
+  '/menzil': typeof MenzilRoute
+  '/sarj-suresi': typeof SarjSuresiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/maliyet': typeof MaliyetRoute
+  '/menzil': typeof MenzilRoute
+  '/sarj-suresi': typeof SarjSuresiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/maliyet' | '/menzil' | '/sarj-suresi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/maliyet' | '/menzil' | '/sarj-suresi'
+  id: '__root__' | '/' | '/maliyet' | '/menzil' | '/sarj-suresi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MaliyetRoute: typeof MaliyetRoute
+  MenzilRoute: typeof MenzilRoute
+  SarjSuresiRoute: typeof SarjSuresiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/maliyet': {
+      id: '/maliyet'
+      path: '/maliyet'
+      fullPath: '/maliyet'
+      preLoaderRoute: typeof MaliyetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menzil': {
+      id: '/menzil'
+      path: '/menzil'
+      fullPath: '/menzil'
+      preLoaderRoute: typeof MenzilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sarj-suresi': {
+      id: '/sarj-suresi'
+      path: '/sarj-suresi'
+      fullPath: '/sarj-suresi'
+      preLoaderRoute: typeof SarjSuresiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MaliyetRoute: MaliyetRoute,
+  MenzilRoute: MenzilRoute,
+  SarjSuresiRoute: SarjSuresiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
