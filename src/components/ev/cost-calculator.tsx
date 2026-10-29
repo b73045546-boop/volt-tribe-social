@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { EV_MODELS, getModel, modelLabel } from "@/lib/ev-data";
 import { calcCost, formatNumber, formatTL, readField, toInput } from "@/lib/ev-calc";
-import { CalculatorLayout, type Faq } from "./calculator-layout";
+import { CalculatorLayout, InvalidNotice, type Faq } from "./calculator-layout";
 import { NumberField, SelectField, type FieldSpec } from "./fields";
 
 // Örnek varsayımlar — canlı fiyat değildir.
@@ -176,14 +176,5 @@ export function CostCalculator() {
       }
       faqs={FAQS}
     />
-  );
-}
-
-export function InvalidNotice() {
-  return (
-    <div className="rounded-md border border-destructive bg-card p-6">
-      <p className="font-semibold">Sonucu göstermek için değerleri kontrol et.</p>
-      <p className="mt-1 text-sm text-muted-foreground">Kırmızı işaretli alanlara geçerli bir sayı gir.</p>
-    </div>
   );
 }

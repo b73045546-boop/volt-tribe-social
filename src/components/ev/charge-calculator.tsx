@@ -12,8 +12,7 @@ import {
   toInput,
   type ChargerId,
 } from "@/lib/ev-calc";
-import { CalculatorLayout, type Faq } from "./calculator-layout";
-import { InvalidNotice } from "./cost-calculator";
+import { CalculatorLayout, InvalidNotice, type Faq } from "./calculator-layout";
 import { NumberField, SelectField, type FieldSpec } from "./fields";
 
 const DEFAULTS = {

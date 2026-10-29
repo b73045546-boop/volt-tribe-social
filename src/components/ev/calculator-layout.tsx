@@ -134,3 +134,12 @@ export function CalculatorLayout({
     </>
   );
 }
+
+export function InvalidNotice() {
+  return (
+    <div className="rounded-md border border-destructive bg-card p-6">
+      <p className="font-semibold">Sonucu göstermek için değerleri kontrol et.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Kırmızı işaretli alanlara geçerli bir sayı gir.</p>
+    </div>
+  );
+}

@@ -9,8 +9,7 @@ import {
   toInput,
   type ConditionId,
 } from "@/lib/ev-calc";
-import { CalculatorLayout, type Faq } from "./calculator-layout";
-import { InvalidNotice } from "./cost-calculator";
+import { CalculatorLayout, InvalidNotice, type Faq } from "./calculator-layout";
 import { NumberField, SelectField, type FieldSpec } from "./fields";
 
 const DEFAULTS = {
@@ -133,7 +132,7 @@ export function RangeCalculator() {
             onChange={setManual("consumption")}
             spec={SPEC.consumption}
             slider
-            hint="Ilık havada, karışık olmayan sakin sürüşteki tüketim. Koşul etkisi aşağıda ayrıca eklenir."
+            hint="Ilık havada sakin sürüşteki tüketim. Sürüş koşulunun etkisi ayrıca eklenir."
           />
           <SelectField
             label="Sürüş koşulu"
