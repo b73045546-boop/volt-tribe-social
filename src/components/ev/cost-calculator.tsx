@@ -1,191 +1,180 @@
-// client component
+import { useState } from "react";
+import { EV_MODELS, getModel, modelLabel } from "@/lib/ev-data";
+import { calcCost, formatNumber, formatTL, readField, toInput } from "@/lib/ev-calc";
+import { CalculatorLayout, InvalidNotice, type Faq } from "./calculator-layout";
+import { NumberField, SelectField, type FieldSpec } from "./fields";
 
-import { useState, useMemo } from "react"
-import { Calculator, Fuel, Zap, PiggyBank, Leaf, Car } from "lucide-react"
-import { EV_MODELS, getModel, modelLabel } from "@/lib/ev-data"
+// Örnek varsayımlar — canlı fiyat değildir.
+const DEFAULTS = {
+  modelId: "custom",
+  yearlyKm: "20000",
+  evConsumption: "18",
+  electricityPrice: "6,5",
+  petrolConsumption: "7,5",
+  petrolPrice: "43",
+};
 
-const ELECTRIC_PRICE = 6.5 // ₺/kWh
-const PETROL_PRICE = 43 // ₺/L
-const PETROL_CONSUMPTION = 7.5 // L / 100km
+const SPEC = {
+  yearlyKm: { min: 1000, max: 100000, step: 1000 },
+  evConsumption: { min: 8, max: 40, step: 0.5 },
+  electricityPrice: { min: 0, max: 50, step: 0.1 },
+  petrolConsumption: { min: 2, max: 30, step: 0.1 },
+  petrolPrice: { min: 1, max: 200, step: 0.5 },
+} satisfies Record<string, FieldSpec>;
 
-function formatTL(value: number) {
-  return new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY",
-    maximumFractionDigits: 0,
-  }).format(value)
-}
+const FAQS: Faq[] = [
+  {
+    q: "Hesaplamadaki fiyatlar güncel mi?",
+    a: "Hayır. Hazır gelen elektrik ve benzin fiyatları yalnızca örnektir; site canlı fiyat çekmez. Doğru sonuç için kendi elektrik tarifeni (ya da kullandığın şarj istasyonunun fiyatını) ve pompa fiyatını yaz.",
+  },
+  {
+    q: "Evde ve istasyonda şarj etmek aynı fiyata mı gelir?",
+    a: "Genellikle hayır. Ev tarifesi çoğu zaman istasyon fiyatından düşüktür, DC hızlı şarj ise en pahalısıdır. Karışık şarj ediyorsan iki fiyatın kabaca ortalamasını girebilirsin.",
+  },
+  {
+    q: "Bakım, vergi ve sigorta hesaba katılıyor mu?",
+    a: "Hayır. Bu hesaplayıcı sadece enerji giderini (elektrik ve benzin) karşılaştırır. Araç fiyatı, MTV, sigorta, bakım ve değer kaybı dahil değildir.",
+  },
+  {
+    q: "Tüketim değerlerimi nereden bulurum?",
+    a: "En iyi kaynak aracının yol bilgisayarındaki ortalama tüketimdir. Listedeki model değerleri üretici verilerine dayalı yaklaşık rakamlardır; günlük kullanımda genellikle biraz daha yüksek çıkar.",
+  },
+];
 
 export function CostCalculator() {
-  const [yearlyKm, setYearlyKm] = useState(20000)
-  const [petrolPrice, setPetrolPrice] = useState(PETROL_PRICE)
-  const [modelId, setModelId] = useState<string>("custom")
-  const [evConsumption, setEvConsumption] = useState(18) // kWh / 100km
+  const [v, setV] = useState(DEFAULTS);
+  const set = (key: keyof typeof DEFAULTS) => (value: string) =>
+    setV((s) => ({ ...s, [key]: value, ...(key === "evConsumption" ? { modelId: "custom" } : {}) }));
 
   function selectModel(id: string) {
-    setModelId(id)
-    if (id !== "custom") setEvConsumption(getModel(id).consumption)
+    setV((s) =>
+      id === "custom"
+        ? { ...s, modelId: id }
+        : { ...s, modelId: id, evConsumption: toInput(getModel(id).consumption) },
+    );
   }
 
-  const { evCost, petrolCost, savings, savingsPct, co2Saved } = useMemo(() => {
-    const evCost = (yearlyKm / 100) * evConsumption * ELECTRIC_PRICE
-    const petrolCost = (yearlyKm / 100) * PETROL_CONSUMPTION * petrolPrice
-    const savings = petrolCost - evCost
-    const savingsPct = petrolCost > 0 ? (savings / petrolCost) * 100 : 0
-    const co2Saved = (yearlyKm / 100) * PETROL_CONSUMPTION * 2.31 // kg CO2
-    return { evCost, petrolCost, savings, savingsPct, co2Saved }
-  }, [yearlyKm, petrolPrice, evConsumption])
+  const input = {
+    yearlyKm: readField(v.yearlyKm, SPEC.yearlyKm.min, SPEC.yearlyKm.max),
+    evConsumption: readField(v.evConsumption, SPEC.evConsumption.min, SPEC.evConsumption.max),
+    electricityPrice: readField(v.electricityPrice, SPEC.electricityPrice.min, SPEC.electricityPrice.max),
+    petrolConsumption: readField(v.petrolConsumption, SPEC.petrolConsumption.min, SPEC.petrolConsumption.max),
+    petrolPrice: readField(v.petrolPrice, SPEC.petrolPrice.min, SPEC.petrolPrice.max),
+  };
+  const ready = Object.values(input).every((n) => n !== null);
+  const r = ready ? calcCost(input as Record<keyof typeof input, number>) : null;
+  const cheaper = r ? r.savings >= 0 : true;
+  const maxCost = r ? Math.max(r.evCost, r.petrolCost, 1) : 1;
+
+  const results = r ? (
+    <div className="space-y-4">
+      <div className="rounded-md bg-ink p-6 text-ink-foreground sm:p-8">
+        <p className="text-sm font-medium text-ink-foreground/80">
+          {cheaper ? "Elektrikliyle yıllık tahmini tasarruf" : "Bu değerlerle elektrikli daha pahalı"}
+        </p>
+        <p className="mt-2 font-display text-4xl font-bold sm:text-6xl">
+          <span className={cheaper ? "text-primary" : ""}>{formatTL(Math.abs(r.savings))}</span>
+          <span className="ml-2 text-lg font-semibold text-ink-foreground/80">/ yıl</span>
+        </p>
+        <p className="mt-2 text-sm text-ink-foreground/80">
+          {cheaper
+            ? `Ayda yaklaşık ${formatTL(r.monthlySavings)} · benzinliye göre %${formatNumber(r.savingsPct)} daha az enerji gideri`
+            : `Ayda yaklaşık ${formatTL(Math.abs(r.monthlySavings))} daha fazla. Elektrik fiyatını ya da tüketimi kontrol et.`}
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {[
+          { label: "Benzinli", total: r.petrolCost, per100: r.petrolPer100, bar: "bg-muted-foreground" },
+          { label: "Elektrikli", total: r.evCost, per100: r.evPer100, bar: "bg-primary" },
+        ].map((c) => (
+          <div key={c.label} className="rounded-md border border-border bg-card p-5">
+            <p className="text-sm font-medium text-muted-foreground">{c.label} · yıllık enerji gideri</p>
+            <p className="mt-2 text-2xl font-bold sm:text-3xl">{formatTL(c.total)}</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
+              <div
+                className={`h-full rounded-full transition-[width] duration-300 ${c.bar}`}
+                style={{ width: `${(c.total / maxCost) * 100}%` }}
+              />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">100 km başına {formatTL(c.per100)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <InvalidNotice />
+  );
 
   return (
-    <section id="hesaplayici" className="bg-secondary py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-primary">
-            <Calculator className="size-4" />
-            Maliyet Hesaplayıcı
-          </span>
-          <h2 className="mt-3 text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Yıllık ne kadar tasarruf edersin?
-          </h2>
-          <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Değerleri ayarla, elektrikli ve benzinli araç maliyetini anında karşılaştır.
-          </p>
-        </div>
-
-        <div className="mx-auto mt-12 grid max-w-5xl gap-6 lg:grid-cols-5">
-          {/* Inputs */}
-          <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-2">
-            <h3 className="text-lg font-semibold text-card-foreground">Bilgilerini gir</h3>
-
-            <div className="mt-6 space-y-7">
-              <div>
-                <label htmlFor="cost-model" className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <Car className="size-4 text-muted-foreground" />
-                  Araç modeli
-                </label>
-                <select
-                  id="cost-model"
-                  value={modelId}
-                  onChange={(e) => selectModel(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/30"
-                >
-                  {EV_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {modelLabel(m)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <div className="flex items-baseline justify-between">
-                  <label htmlFor="km" className="text-sm font-medium text-foreground">
-                    Yıllık kilometre
-                  </label>
-                  <span className="text-sm font-semibold text-primary">
-                    {yearlyKm.toLocaleString("tr-TR")} km
-                  </span>
-                </div>
-                <input
-                  id="km"
-                  type="range"
-                  min={5000}
-                  max={60000}
-                  step={1000}
-                  value={yearlyKm}
-                  onChange={(e) => setYearlyKm(Number(e.target.value))}
-                  className="mt-3 w-full accent-primary"
-                />
-                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-                  <span>5.000</span>
-                  <span>60.000</span>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-baseline justify-between">
-                  <label htmlFor="petrol" className="text-sm font-medium text-foreground">
-                    Benzin fiyatı (₺/L)
-                  </label>
-                  <span className="text-sm font-semibold text-primary">
-                    {petrolPrice.toFixed(2)} ₺
-                  </span>
-                </div>
-                <input
-                  id="petrol"
-                  type="range"
-                  min={30}
-                  max={60}
-                  step={0.5}
-                  value={petrolPrice}
-                  onChange={(e) => setPetrolPrice(Number(e.target.value))}
-                  className="mt-3 w-full accent-primary"
-                />
-                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-                  <span>30 ₺</span>
-                  <span>60 ₺</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-secondary p-4 text-xs leading-relaxed text-muted-foreground">
-                Hesaplamada elektrik 6,50 ₺/kWh, EV tüketimi {evConsumption.toLocaleString("tr-TR")} kWh/100km
-                {modelId !== "custom" ? " (seçili model)" : ""} ve benzinli 7,5 L/100km kabul edilmiştir.
-              </div>
-            </div>
-          </div>
-
-          {/* Results */}
-          <div className="grid gap-4 lg:col-span-3">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-card p-6">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Fuel className="size-5" />
-                  <span className="text-sm font-medium">Benzinli yıllık maliyet</span>
-                </div>
-                <p className="mt-3 text-3xl font-bold text-foreground">
-                  {formatTL(petrolCost)}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
-                <div className="flex items-center gap-2 text-primary">
-                  <Zap className="size-5" fill="currentColor" />
-                  <span className="text-sm font-medium">Elektrikli yıllık maliyet</span>
-                </div>
-                <p className="mt-3 text-3xl font-bold text-primary">{formatTL(evCost)}</p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-ink p-6 text-ink-foreground sm:p-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex items-center gap-2 text-primary">
-                    <PiggyBank className="size-5" />
-                    <span className="text-sm font-medium">Yıllık toplam tasarrufun</span>
-                  </div>
-                  <p className="mt-2 text-4xl font-bold sm:text-5xl">{formatTL(savings)}</p>
-                  <p className="mt-1 text-sm text-ink-foreground/60">
-                    Benzinliye göre %{savingsPct.toFixed(0)} daha düşük yakıt gideri
-                  </p>
-                </div>
-                <div className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-center">
-                  <Leaf className="mx-auto size-6 text-primary" />
-                  <p className="mt-2 text-2xl font-bold text-primary">
-                    {(co2Saved / 1000).toFixed(1)} ton
-                  </p>
-                  <p className="text-xs text-ink-foreground/60">yıllık CO₂ tasarrufu</p>
-                </div>
-              </div>
-
-              <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-ink-foreground/10">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-500"
-                  style={{ width: `${Math.min(savingsPct, 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
+    <CalculatorLayout
+      current="/maliyet"
+      eyebrow="Maliyet hesaplayıcı"
+      title="Elektrikli araç yakıt masrafını ne kadar düşürür?"
+      intro="Yıllık kilometreni, elektrik ve benzin fiyatını gir; iki aracın yıllık enerji giderini yan yana gör."
+      onReset={() => setV(DEFAULTS)}
+      inputs={
+        <>
+          <SelectField
+            label="Elektrikli araç modeli"
+            value={v.modelId}
+            onChange={selectModel}
+            options={EV_MODELS.map((m) => ({ value: m.id, label: modelLabel(m) }))}
+            hint="Model seçince tüketim otomatik dolar. Değerler yaklaşıktır."
+          />
+          <NumberField
+            label="Yıllık kilometre"
+            unit="km"
+            value={v.yearlyKm}
+            onChange={set("yearlyKm")}
+            spec={SPEC.yearlyKm}
+            slider
+          />
+          <NumberField
+            label="Elektrikli araç tüketimi"
+            unit="kWh/100 km"
+            value={v.evConsumption}
+            onChange={set("evConsumption")}
+            spec={SPEC.evConsumption}
+          />
+          <NumberField
+            label="Elektrik fiyatı"
+            unit="₺/kWh"
+            value={v.electricityPrice}
+            onChange={set("electricityPrice")}
+            spec={SPEC.electricityPrice}
+            hint="Örnek değer. Evde şarj ediyorsan faturandaki birim fiyatı, istasyonda şarj ediyorsan istasyon fiyatını yaz."
+          />
+          <NumberField
+            label="Benzinli araç tüketimi"
+            unit="L/100 km"
+            value={v.petrolConsumption}
+            onChange={set("petrolConsumption")}
+            spec={SPEC.petrolConsumption}
+          />
+          <NumberField
+            label="Benzin fiyatı"
+            unit="₺/L"
+            value={v.petrolPrice}
+            onChange={set("petrolPrice")}
+            spec={SPEC.petrolPrice}
+            hint="Örnek değer. Güncel pompa fiyatını yaz."
+          />
+        </>
+      }
+      results={results}
+      summary={
+        <p className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="text-ink-foreground/80">{cheaper ? "Yıllık tasarruf" : "Yıllık ek masraf"}</span>
+          <span className="font-display text-xl font-bold">{r ? formatTL(Math.abs(r.savings)) : "—"}</span>
+        </p>
+      }
+      assumption={
+        ready
+          ? `Yılda ${formatNumber(input.yearlyKm!)} km için elektrikli araç ${toInput(input.evConsumption!)} kWh/100 km ve ${toInput(input.electricityPrice!)} ₺/kWh, benzinli araç ${toInput(input.petrolConsumption!)} L/100 km ve ${toInput(input.petrolPrice!)} ₺/L ile hesaplandı. Yalnızca enerji gideri karşılaştırılır; bakım, vergi ve sigorta dahil değildir.`
+          : "Tüm alanlara geçerli bir değer girdiğinde hesaplama burada açıklanır."
+      }
+      faqs={FAQS}
+    />
+  );
 }

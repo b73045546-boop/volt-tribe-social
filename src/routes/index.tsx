@@ -1,26 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteHeader } from "@/components/ev/site-header";
 import { Hero } from "@/components/ev/hero";
 import { Features } from "@/components/ev/features";
-import { CostCalculator } from "@/components/ev/cost-calculator";
-import { RangeChargeCalculator } from "@/components/ev/range-charge-calculator";
-import { Blog } from "@/components/ev/blog";
-import { SiteFooter } from "@/components/ev/site-footer";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
+  head: () =>
+    pageHead({
+      path: "/",
+      title: "EV Hesapla — Elektrikli Araç Maliyet, Menzil ve Şarj Süresi Hesaplayıcı",
+      description:
+        "Elektrikli araç sana ucuza gelir mi? Yakıt maliyetini, tahmini menzili ve şarj süresini kendi rakamlarınla hesapla.",
+    }),
   component: Index,
 });
 
 function Index() {
   return (
-    <main className="min-h-screen bg-background">
-      <SiteHeader />
+    <>
       <Hero />
       <Features />
-      <CostCalculator />
-      <RangeChargeCalculator />
-      <Blog />
-      <SiteFooter />
-    </main>
+    </>
   );
 }
