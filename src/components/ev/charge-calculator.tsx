@@ -147,9 +147,9 @@ export function ChargeCalculator() {
     ? "Tüm alanlara geçerli bir değer girdiğinde hesaplama burada açıklanır."
     : charger.type === "AC"
       ? `${formatNumber(r.energyAdded, 1)} kWh enerji, istasyon ile aracın AC limitinden düşük olanla (${toInput(r.peakPower)} kW) aktarılır; yaklaşık %${lossPct} şarj kaybı eklendi. Pratikte süre birkaç dakika farklı olabilir.`
-      : `${formatNumber(r.energyAdded, 1)} kWh enerji DC ile aktarılır. Araçlar tepe gücü kısa süre tuttuğu için ortalama güç, aracın tepe gücünün yaklaşık %${Math.round(DC_CURVE_FACTOR * 100)}'i ile sınırlandı${
-          r.tapered ? `; %80'den sonra hızın yaklaşık ${DC_TAPER_SLOWDOWN} kat düştüğü varsayıldı` : ""
-        }. Batarya sıcaklığı ve istasyon yükü süreyi değiştirebilir.`;
+      : `${formatNumber(r.energyAdded, 1)} kWh enerji DC ile aktarılır. Ortalama güç, istasyon gücünden (%${lossPct} kayıpla) ya da aracın tepe gücünün yaklaşık %${Math.round(DC_CURVE_FACTOR * 100)}'inden düşük olana göre alındı; çünkü araçlar tepe gücü kısa süre tutar${
+          r.tapered ? `. %80'den sonra hızın yaklaşık ${DC_TAPER_SLOWDOWN} kat düştüğü varsayıldı` : ""
+        }. Batarya sıcaklığı ve istasyon yoğunluğu süreyi değiştirebilir.`;
 
   return (
     <CalculatorLayout
