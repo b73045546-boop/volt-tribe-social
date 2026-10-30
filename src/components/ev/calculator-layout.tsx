@@ -41,7 +41,7 @@ export function CalculatorLayout({
           <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">{title}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{intro}</p>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:items-start">
             <form
               onSubmit={(e) => e.preventDefault()}
               noValidate
@@ -87,7 +87,7 @@ export function CalculatorLayout({
       </section>
 
       <section className="border-b border-border">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="text-2xl font-bold sm:text-3xl">Sık sorulan sorular</h2>
             <div className="mt-6 divide-y divide-border border-y border-border">
