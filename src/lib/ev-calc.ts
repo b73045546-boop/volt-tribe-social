@@ -59,6 +59,9 @@ export type CostInput = {
   petrolPrice: number; // ₺ / L
 };
 
+/** Benzinin yanmasıyla egzozdan çıkan yaklaşık CO₂ (kg / litre). */
+export const PETROL_CO2_KG_PER_L = 2.31;
+
 export function calcCost(i: CostInput) {
   const evPer100 = i.evConsumption * i.electricityPrice;
   const petrolPer100 = i.petrolConsumption * i.petrolPrice;
@@ -66,7 +69,20 @@ export function calcCost(i: CostInput) {
   const petrolCost = (i.yearlyKm / 100) * petrolPer100;
   const savings = petrolCost - evCost;
   const savingsPct = petrolCost > 0 ? (savings / petrolCost) * 100 : 0;
-  return { evCost, petrolCost, evPer100, petrolPer100, savings, savingsPct, monthlySavings: savings / 12 };
+  const petrolLitres = (i.yearlyKm / 100) * i.petrolConsumption;
+  // Yalnızca egzoz farkı: elektrik üretimi emisyonları dahil değildir.
+  const tailpipeCo2Kg = petrolLitres * PETROL_CO2_KG_PER_L;
+  return {
+    evCost,
+    petrolCost,
+    evPer100,
+    petrolPer100,
+    savings,
+    savingsPct,
+    monthlySavings: savings / 12,
+    petrolLitres,
+    tailpipeCo2Kg,
+  };
 }
 
 /* ------------------------------- Menzil ------------------------------ */
