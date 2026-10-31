@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { EV_MODELS, getModel, modelLabel } from "@/lib/ev-data";
-import { calcCost, formatNumber, formatTL, readField, toInput } from "@/lib/ev-calc";
+import { calcCost, formatNumber, formatTL, PETROL_CO2_KG_PER_L, readField, toInput } from "@/lib/ev-calc";
 import { CalculatorLayout, InvalidNotice, type Faq } from "./calculator-layout";
 import { NumberField, SelectField, type FieldSpec } from "./fields";
 
@@ -100,6 +100,18 @@ export function CostCalculator() {
             <p className="mt-2 text-sm text-muted-foreground">100 km başına {formatTL(c.per100)}</p>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-md border border-border bg-card p-5">
+        <p className="text-sm font-medium text-muted-foreground">Egzoz CO₂ farkı · yıllık</p>
+        <p className="mt-2 text-2xl font-bold sm:text-3xl">
+          {formatNumber(r.tailpipeCo2Kg / 1000, 1)} ton
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Yalnızca egzoz emisyonu farkıdır: benzinli aracın yılda yakacağı yaklaşık{" "}
+          {formatNumber(r.petrolLitres)} L benzinden çıkan CO₂ (litre başına {toInput(PETROL_CO2_KG_PER_L)} kg).
+          Elektriğin üretilmesinden kaynaklanan emisyonlar dahil değildir, bu yüzden gerçek toplam fark daha düşüktür.
+        </p>
       </div>
     </div>
   ) : (

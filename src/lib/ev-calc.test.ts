@@ -95,3 +95,11 @@ describe("calcCharge", () => {
     expect(r.hours).toBe(0);
   });
 });
+
+import { calcCost as _calcCostCo2 } from "./ev-calc";
+import { test as _t, expect as _e } from "vitest";
+_t("egzoz CO₂: 20.000 km, 7,5 L/100 km -> 1500 L, 3465 kg", () => {
+  const r = _calcCostCo2({ yearlyKm: 20000, evConsumption: 18, electricityPrice: 6.5, petrolConsumption: 7.5, petrolPrice: 43 });
+  _e(r.petrolLitres).toBe(1500);
+  _e(r.tailpipeCo2Kg).toBeCloseTo(3465);
+});
